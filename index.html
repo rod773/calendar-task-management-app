@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Task Calendar | 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Main Container */
+        .app-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 24px 28px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        /* Today's Tasks Panel */
+        .today-panel {
+            background: #fefce8;
+            border-bottom: 2px solid #fde047;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .today-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .today-title h2 {
+            font-size: 18px;
+            color: #854d0e;
+        }
+
+        .task-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .task-badge {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .task-badge .delete-task {
+            cursor: pointer;
+            color: #ef4444;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .add-task-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-task-form input {
+            padding: 6px 12px;
+            border: 1px solid #fde047;
+            border-radius: 30px;
+            font-size: 12px;
+            outline: none;
+            width: 160px;
+        }
+
+        .add-task-form button {
+            background: #eab308;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Month Navigation */
+        .month-nav {
+            background: #f8fafc;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: #eab308;
+            color: white;
+            border-color: #eab308;
+        }
+
+        .current-month-display {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .today-btn {
+            background: #eab308;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* Calendar */
+        .calendar-container {
+            padding: 24px;
+            background: white;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            margin-bottom: 12px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: 700;
+            padding: 10px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #475569;
+            margin: 2px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            min-height: 95px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            background: #fefce8;
+            border-color: #fde047;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .day-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 8px;
+        }
+
+        .today-highlight {
+            background: #eab308;
+            color: white !important;
+        }
+
+        .other-month {
+            background: #fafbfc;
+            opacity: 0.5;
+        }
+
+        .other-month .day-number {
+            color: #94a3b8;
+        }
+
+        .day-events {
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            max-height: 60px;
+            overflow-y: auto;
+        }
+
+        .day-event-item {
+            background: #fef3c7;
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 500;
+            color: #92400e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .more-indicator {
+            font-size: 9px;
+            color: #eab308;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 28px;
+            border-radius: 24px;
+            width: 420px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .save-btn {
+            background: #eab308;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .event-list {
+            margin-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 16px;
+        }
+
+        .event-list-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #475569;
+        }
+
+        .event-item {
+            background: #fef3c7;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .delete-event {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .no-events {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .calendar-day {
+                min-height: 70px;
+                padding: 4px;
+            }
+            .day-number {
+                font-size: 11px;
+            }
+            .current-month-display {
+                font-size: 18px;
+            }
+            .today-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .month-nav {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>
+            📅 Task Calendar
+            <span style="font-size: 14px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px;">2026</span>
+        </h1>
+        <p>Click any day to add tasks • Tasks auto-save</p>
+    </div>
+
+    <div class="today-panel">
+        <div class="today-title">
+            <span style="font-size: 24px;">📋</span>
+            <h2>Today's Tasks</h2>
+        </div>
+        <div class="task-items" id="todayTasksList">
+            <span style="color:#999; font-size:12px;">Loading...</span>
+        </div>
+        <div class="add-task-form">
+            <input type="text" id="quickTaskInput" placeholder="New task...">
+            <button id="quickAddTaskBtn">+ Add</button>
+        </div>
+    </div>
+
+    <div class="month-nav">
+        <button class="nav-btn" id="prevMonthBtn">←</button>
+        <div class="current-month-display" id="currentMonthDisplay">January 2026</div>
+        <button class="nav-btn" id="nextMonthBtn">→</button>
+        <button class="today-btn" id="todayBtn">Today</button>
+    </div>
+
+    <div class="calendar-container">
+        <div class="weekdays">
+            <div class="weekday">MON</div>
+            <div class="weekday">TUE</div>
+            <div class="weekday">WED</div>
+            <div class="weekday">THU</div>
+            <div class="weekday">FRI</div>
+            <div class="weekday">SAT</div>
+            <div class="weekday">SUN</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="dayModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalDateTitle">📌 Tasks for</h3>
+        <input type="text" id="newEventTitle" placeholder="Task name (e.g., Meeting with Alex)">
+        <input type="time" id="newEventTime">
+        <button class="save-btn" id="addEventToDayBtn" style="width:100%; margin-bottom:10px;">+ Add Task</button>
+        <div class="event-list">
+            <div class="event-list-title">📝 Tasks on this day</div>
+            <div id="dayEventsList"></div>
+        </div>
+        <div class="modal-buttons">
+            <button class="cancel-btn" id="closeDayModalBtn">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global state
+    let currentYear = 2026;
+    let currentMonth = 0; // 0 = January
+    let tasksByDate = {};
+
+    // Load from localStorage
+    function loadData() {
+        const saved = localStorage.getItem('monthlyTaskCalendar2026');
+        if (saved) {
+            tasksByDate = JSON.parse(saved);
+        } else {
+            // Sample data
+            const today = getTodayStr();
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            tasksByDate[today] = [
+                { title: "Meeting with Alex", time: "09:00" },
+                { title: "Anna's birthday party", time: "19:00" },
+                { title: "Morning yoga class", time: "07:00" }
+            ];
+            tasksByDate[tomorrowStr] = [
+                { title: "Flight to Italy", time: "13:30" },
+                { title: "On-line registration", time: "10:00" }
+            ];
+            
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 5);
+            const nextWeekStr = nextWeek.toISOString().split('T')[0];
+            tasksByDate[nextWeekStr] = [
+                { title: "Flight to Amsterdam", time: "18:25" },
+                { title: "Call to Alex", time: "15:00" }
+            ];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('monthlyTaskCalendar2026', JSON.stringify(tasksByDate));
+    }
+
+    function getTodayStr() {
+        const today = new Date();
+        return today.toISOString().split('T')[0];
+    }
+
+    // Format date for display
+    function formatDateHeader(date) {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        return new Date(date).toLocaleDateString('en-US', options);
+    }
+
+    // Get tasks for a specific date
+    function getTasksForDate(date) {
+        const key = date.toISOString().split('T')[0];
+        return tasksByDate[key] || [];
+    }
+
+    // Generate calendar for current month
+    function renderCalendar() {
+        const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+        const startDayOfWeek = firstDayOfMonth.getDay(); // 0 = Sunday
+        let startOffset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1; // Monday first
+        
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+        
+        const calendarDays = [];
+        
+        // Previous month days
+        for (let i = 0; i < startOffset; i++) {
+            const dayNum = prevMonthDays - startOffset + i + 1;
+            const date = new Date(currentYear, currentMonth - 1, dayNum);
+            calendarDays.push({
+                date: date,
+                dayNumber: dayNum,
+                isCurrentMonth: false
+            });
+        }
+        
+        // Current month days
+        for (let d = 1; d <= daysInMonth; d++) {
+            const date = new Date(currentYear, currentMonth, d);
+            calendarDays.push({
+                date: date,
+                dayNumber: d,
+                isCurrentMonth: true
+            });
+        }
+        
+        // Next month days (to fill 42 cells - 6 rows)
+        const remainingCells = 42 - calendarDays.length;
+        for (let i = 1; i <= remainingCells; i++) {
+            const date = new Date(currentYear, currentMonth + 1, i);
+            calendarDays.push({
+                date: date,
+                dayNumber: i,
+                isCurrentMonth: false
+            });
+        }
+        
+        // Render to DOM
+        const grid = document.getElementById('calendarGrid');
+        const todayStr = getTodayStr();
+        
+        grid.innerHTML = '';
+        
+        calendarDays.forEach(dayInfo => {
+            const dateObj = dayInfo.date;
+            const dateKey = dateObj.toISOString().split('T')[0];
+            const tasks = getTasksForDate(dateObj);
+            const isToday = dateKey === todayStr;
+            const isCurrentMonth = dayInfo.isCurrentMonth;
+            
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day';
+            if (!isCurrentMonth) {
+                dayDiv.classList.add('other-month');
+            }
+            
+            // Day number
+            const numberSpan = document.createElement('div');
+            numberSpan.className = 'day-number';
+            numberSpan.textContent = dayInfo.dayNumber;
+            if (isToday) {
+                numberSpan.classList.add('today-highlight');
+            }
+            dayDiv.appendChild(numberSpan);
+            
+            // Events
+            if (tasks.length > 0) {
+                const eventsDiv = document.createElement('div');
+                eventsDiv.className = 'day-events';
+                
+                // Show first 2 events
+                tasks.slice(0, 2).forEach(task => {
+                    const eventSpan = document.createElement('div');
+                    eventSpan.className = 'day-event-item';
+                    const timeStr = task.time ? task.time.substring(0,5) + ' ' : '';
+                    eventSpan.textContent = timeStr + (task.title.length > 20 ? task.title.substring(0,18) + '...' : task.title);
+                    eventsDiv.appendChild(eventSpan);
+                });
+                
+                if (tasks.length > 2) {
+                    const moreSpan = document.createElement('div');
+                    moreSpan.className = 'more-indicator';
+                    moreSpan.textContent = `+${tasks.length - 2} more`;
+                    eventsDiv.appendChild(moreSpan);
+                }
+                
+                dayDiv.appendChild(eventsDiv);
+            }
+            
+            dayDiv.onclick = (function(date) {
+                return function() { openDayModal(date); };
+            })(dateObj);
+            
+            grid.appendChild(dayDiv);
+        });
+        
+        // Update month display
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('currentMonthDisplay').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+    }
+    
+    // Render today's tasks in top panel
+    function renderTodayTasks() {
+        const todayKey = getTodayStr();
+        const tasks = tasksByDate[todayKey] || [];
+        const container = document.getElementById('todayTasksList');
+        
+        if (tasks.length === 0) {
+            container.innerHTML = '<span style="color:#999; font-size:12px;">✨ No tasks for today</span>';
+            return;
+        }
+        
+        container.innerHTML = tasks.map((task, idx) => `
+            <div class="task-badge">
+                ⏰ ${task.time ? task.time.substring(0,5) : 'anytime'} • ${escapeHtml(task.title.length > 25 ? task.title.substring(0,22) + '...' : task.title)}
+                <span class="delete-task" data-date="${todayKey}" data-task-index="${idx}">✕</span>
+            </div>
+        `).join('');
+        
+        // Attach delete handlers
+        document.querySelectorAll('.delete-task').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const dateKey = el.getAttribute('data-date');
+                const taskIndex = parseInt(el.getAttribute('data-task-index'));
+                if (tasksByDate[dateKey] && tasksByDate[dateKey][taskIndex]) {
+                    tasksByDate[dateKey].splice(taskIndex, 1);
+                    if (tasksByDate[dateKey].length === 0) {
+                        delete tasksByDate[dateKey];
+                    }
+                    saveData();
+                    renderTodayTasks();
+                    renderCalendar();
+                }
+            });
+        });
+    }
+    
+    // Quick add task from top panel
+    function quickAddTask() {
+        const input = document.getElementById('quickTaskInput');
+        const title = input.value.trim();
+        if (!title) {
+            alert('Please enter a task');
+            return;
+        }
+        
+        const todayKey = getTodayStr();
+        if (!tasksByDate[todayKey]) {
+            tasksByDate[todayKey] = [];
+        }
+        tasksByDate[todayKey].push({ title: title, time: '' });
+        saveData();
+        renderTodayTasks();
+        renderCalendar();
+        input.value = '';
+    }
+    
+    // Modal handling
+    let currentModalDate = null;
+    
+    function openDayModal(date) {
+        currentModalDate = date;
+        const dateKey = date.toISOString().split('T')[0];
+        const formatted = formatDateHeader(date);
+        document.getElementById('modalDateTitle').innerHTML = `📌 ${formatted}`;
+        
+        document.getElementById('newEventTitle').value = '';
+        document.getElementById('newEventTime').value = '';
+        
+        const events = tasksByDate[dateKey] || [];
+        const eventsListDiv = document.getElementById('dayEventsList');
+        
+        if (events.length === 0) {
+            eventsListDiv.innerHTML = '<div class="no-events">✨ No tasks yet. Add one above!</div>';
+        } else {
+            eventsListDiv.innerHTML = events.map((event, idx) => `
+                <div class="event-item">
+                    <span>${event.time ? event.time.substring(0,5) + ' — ' : ''}${escapeHtml(event.title)}</span>
+                    <span class="delete-event" data-event-index="${idx}">🗑️</span>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.delete-event').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const eventIdx = parseInt(el.getAttribute('data-event-index'));
+                    if (tasksByDate[dateKey] && tasksByDate[dateKey][eventIdx]) {
+                        tasksByDate[dateKey].splice(eventIdx, 1);
+                        if (tasksByDate[dateKey].length === 0) {
+                            delete tasksByDate[dateKey];
+                        }
+                        saveData();
+                        openDayModal(date);
+                        renderCalendar();
+                        renderTodayTasks();
+                    }
+                });
+            });
+        }
+        
+        document.getElementById('dayModal').style.display = 'flex';
+    }
+    
+    function addTaskToCurrentDay() {
+        if (!currentModalDate) return;
+        const title = document.getElementById('newEventTitle').value.trim();
+        if (!title) {
+            alert('Please enter a task');
+            return;
+        }
+        const time = document.getElementById('newEventTime').value;
+        const dateKey = currentModalDate.toISOString().split('T')[0];
+        
+        if (!tasksByDate[dateKey]) {
+            tasksByDate[dateKey] = [];
+        }
+        tasksByDate[dateKey].push({ title: title, time: time });
+        saveData();
+        openDayModal(currentModalDate);
+        renderCalendar();
+        renderTodayTasks();
+    }
+    
+    function closeModal() {
+        document.getElementById('dayModal').style.display = 'none';
+        currentModalDate = null;
+    }
+    
+    function goToPrevMonth() {
+        currentMonth--;
+        if (currentMonth < 0) {
+            currentMonth = 11;
+            currentYear--;
+        }
+        renderCalendar();
+    }
+    
+    function goToNextMonth() {
+        currentMonth++;
+        if (currentMonth > 11) {
+            currentMonth = 0;
+            currentYear++;
+        }
+        renderCalendar();
+    }
+    
+    function goToToday() {
+        const today = new Date();
+        currentYear = today.getFullYear();
+        currentMonth = today.getMonth();
+        renderCalendar();
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Initialize
+    function init() {
+        // Set to current date
+        const today = new Date();
+        currentYear = today.getFullYear();
+        currentMonth = today.getMonth();
+        
+        loadData();
+        renderCalendar();
+        renderTodayTasks();
+        
+        // Event listeners
+        document.getElementById('prevMonthBtn').addEventListener('click', goToPrevMonth);
+        document.getElementById('nextMonthBtn').addEventListener('click', goToNextMonth);
+        document.getElementById('todayBtn').addEventListener('click', goToToday);
+        document.getElementById('quickAddTaskBtn').addEventListener('click', quickAddTask);
+        document.getElementById('quickTaskInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') quickAddTask();
+        });
+        document.getElementById('addEventToDayBtn').addEventListener('click', addTaskToCurrentDay);
+        document.getElementById('closeDayModalBtn').addEventListener('click', closeModal);
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('dayModal');
+            if (event.target === modal) closeModal();
+        };
+    }
+    
+    init();
+</script>
+</body>
+</html>
